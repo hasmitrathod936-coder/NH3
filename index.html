@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JD STUDIO | Personal 1080p Video Generator</title>
+    <title>JD STUDIO v3 | Personal 1080p Video Studio</title>
     <style>
         :root {
             --bg-dark: #09090b;
@@ -96,10 +96,38 @@
             min-height: 20px;
         }
 
-        /* Main Studio Header */
+        /* Top Bar */
         header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
+            width: 100%;
+            max-width: 1180px;
+            position: relative;
+        }
+
+        .top-actions {
+            position: absolute;
+            right: 0;
+            top: 4px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-mini {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-mini:hover {
+            border-color: var(--btn-primary);
+            background: #27272a;
         }
 
         header h1 {
@@ -119,9 +147,9 @@
 
         .studio-container {
             display: grid;
-            grid-template-columns: 1fr 380px;
+            grid-template-columns: 1fr 390px;
             gap: 24px;
-            max-width: 1100px;
+            max-width: 1180px;
             width: 100%;
         }
 
@@ -130,10 +158,10 @@
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            padding: 24px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
 
         .control-group {
@@ -162,7 +190,7 @@
         input[type="file"] {
             background: #09090b;
             border: 1px dashed #3f3f46;
-            padding: 12px;
+            padding: 11px;
             border-radius: 10px;
             color: var(--text-muted);
             cursor: pointer;
@@ -180,18 +208,18 @@
             font-weight: 600;
         }
 
-        textarea, select, input[type="number"] {
+        textarea, select, input[type="number"], input[type="text"] {
             background: #09090b;
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 12px;
+            padding: 11px;
             color: var(--text-main);
             font-size: 0.9rem;
             outline: none;
             width: 100%;
         }
 
-        textarea:focus, select:focus, input[type="number"]:focus {
+        textarea:focus, select:focus, input[type="number"]:focus, input[type="text"]:focus {
             border-color: var(--btn-primary);
         }
 
@@ -201,12 +229,46 @@
             gap: 12px;
         }
 
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .preset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            background: #09090b;
+            border: 1px solid #3f3f46;
+            color: #d4d4d8;
+            font-size: 0.76rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            border-color: var(--btn-primary);
+            color: #fff;
+        }
+
+        .image-strip-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .image-preview-strip {
             display: flex;
             gap: 8px;
             overflow-x: auto;
             padding: 6px 0;
-            min-height: 60px;
+            min-height: 64px;
         }
 
         .image-preview-strip img {
@@ -215,15 +277,16 @@
             object-fit: cover;
             border-radius: 6px;
             border: 1px solid #3f3f46;
+            flex-shrink: 0;
         }
 
         .btn-group {
             display: flex;
             gap: 12px;
-            margin-top: 10px;
+            margin-top: 6px;
         }
 
-        button {
+        button.action-btn {
             flex: 1;
             padding: 14px;
             border: none;
@@ -254,7 +317,6 @@
             cursor: not-allowed;
         }
 
-        /* Download Button always visible with clear Download Icon */
         .btn-download {
             background: #10b981;
             color: #ffffff;
@@ -273,6 +335,22 @@
             border: 1px solid #3f3f46;
         }
 
+        .progress-wrap {
+            width: 100%;
+            height: 8px;
+            background: #27272a;
+            border-radius: 999px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-grad);
+            transition: width 0.2s;
+        }
+
         .status-bar {
             background: #09090b;
             padding: 12px;
@@ -283,7 +361,7 @@
             border: 1px solid var(--border-color);
         }
 
-        /* Right Preview Panel (Instagram Reel 9:16 Aspect Ratio) */
+        /* Right Preview Panel */
         .preview-panel {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -293,6 +371,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 12px;
         }
 
         .phone-frame {
@@ -304,6 +383,11 @@
             overflow: hidden;
             position: relative;
             box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            transition: all 0.25s ease;
+        }
+
+        .phone-frame.square-ratio {
+            height: 315px;
         }
 
         canvas {
@@ -313,17 +397,46 @@
         }
 
         .res-badge {
-            margin-top: 12px;
             font-size: 0.8rem;
             color: var(--text-muted);
             background: #09090b;
-            padding: 4px 12px;
+            padding: 5px 12px;
             border-radius: 20px;
             border: 1px solid var(--border-color);
         }
 
-        @media (max-width: 850px) {
+        .video-preview-box {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .video-preview-box span {
+            font-size: 0.78rem;
+            color: #10b981;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .video-preview-box video {
+            width: 100%;
+            max-height: 220px;
+            border-radius: 12px;
+            background: #000;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 900px) {
             .studio-container {
+                grid-template-columns: 1fr;
+            }
+            .top-actions {
+                position: static;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+            .row-3 {
                 grid-template-columns: 1fr;
             }
         }
@@ -335,16 +448,20 @@
     <div id="lockScreen">
         <div class="lock-box">
             <h2>JD STUDIO</h2>
-            <p>Private Personal Studio — Enter Password to Unlock</p>
+            <p>Private Personal Studio v3 — Enter Password to Unlock</p>
             <input type="password" id="passInput" placeholder="••••••••" autocomplete="off">
-            <button class="btn-generate" id="unlockBtn">🔓 Unlock Studio</button>
+            <button class="action-btn btn-generate" id="unlockBtn">🔓 Unlock Studio</button>
             <div class="lock-error" id="lockError"></div>
         </div>
     </div>
 
     <header>
+        <div class="top-actions">
+            <button class="btn-mini" id="savePresetBtn" title="Save settings in browser">💾 Save Setup</button>
+            <button class="btn-mini" id="lockNowBtn" title="Lock studio immediately">🔒 Lock</button>
+        </div>
         <h1>JD STUDIO</h1>
-        <p>Create 1080p Vertical Videos with Your Photos, Audio & AI Caption Overlay</p>
+        <p>Create 1080p Videos with Your Photos, Audio, Filters & AI Prompt Overlay</p>
     </header>
 
     <div class="studio-container">
@@ -358,7 +475,13 @@
                     <span class="badge" id="imgCount">0 selected</span>
                 </label>
                 <input type="file" id="imageInput" accept="image/*" multiple>
-                <div class="image-preview-strip" id="imageStrip"></div>
+                <div class="image-strip-wrap">
+                    <div class="image-preview-strip" id="imageStrip"></div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-mini" id="shuffleBtn">🔀 Shuffle Order</button>
+                        <button type="button" class="btn-mini" id="clearImgsBtn">🗑️ Clear Photos</button>
+                    </div>
+                </div>
             </div>
 
             <!-- 2. Select Audio -->
@@ -368,6 +491,16 @@
                     <span class="badge" id="audioStatus">Optional</span>
                 </label>
                 <input type="file" id="audioInput" accept="audio/*">
+                <div class="row-2" style="margin-top:4px;">
+                    <div>
+                        <label style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Start At (Seconds)</label>
+                        <input type="number" id="audioStart" value="0" min="0" max="600">
+                    </div>
+                    <div>
+                        <label style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Audio Volume (%)</label>
+                        <input type="number" id="audioVolume" value="100" min="0" max="100">
+                    </div>
+                </div>
             </div>
 
             <!-- 3. AI Prompt / Caption Message -->
@@ -376,50 +509,88 @@
                     3. AI Prompt / Video Caption Message
                     <span class="badge">Overlay on Video</span>
                 </label>
-                <textarea id="promptText" rows="3" placeholder="Write your AI prompt, quote, or reel message here... (e.g., 'Chasing dreams, one frame at a time ✨')"></textarea>
+                <div class="preset-chips">
+                    <span class="chip" data-prompt="Chasing dreams, one frame at a time ✨">✨ Dream Vibe</span>
+                    <span class="chip" data-prompt="Stay focused. Build quietly. Results will speak. 🔥">🔥 Focus & Grind</span>
+                    <span class="chip" data-prompt="Captured memories that never fade. 📸">📸 Memories</span>
+                    <span class="chip" data-prompt="Exploring new horizons & 1080p moments. 🌍">🌍 Travel / Explore</span>
+                </div>
+                <textarea id="promptText" rows="3" placeholder="Write your AI prompt, quote, or reel message here..."></textarea>
             </div>
 
-            <!-- 4. Settings -->
-            <div class="row-2">
+            <!-- 4. Visual Style, Format & Timing -->
+            <div class="row-3">
                 <div class="control-group">
-                    <label>Seconds per Image</label>
+                    <label>Seconds / Image</label>
                     <input type="number" id="slideDuration" value="3" min="1" max="15">
                 </div>
                 <div class="control-group">
                     <label>Caption Position</label>
                     <select id="captionPosition">
-                        <option value="bottom">Bottom (Instagram Style)</option>
+                        <option value="bottom">Bottom (Reel Style)</option>
                         <option value="center">Center Highlight</option>
                         <option value="top">Top Banner</option>
                         <option value="none">Hide Text</option>
                     </select>
                 </div>
+                <div class="control-group">
+                    <label>Aspect Ratio (1080p)</label>
+                    <select id="aspectRatio">
+                        <option value="9:16">9:16 Reel (1080×1920)</option>
+                        <option value="1:1">1:1 Square (1080×1080)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div class="control-group">
+                    <label>Color Filter</label>
+                    <select id="colorFilter">
+                        <option value="none">Original (No Filter)</option>
+                        <option value="warm">Warm / Golden</option>
+                        <option value="cinema">Cinematic Contrast</option>
+                        <option value="vintage">Vintage Sepia</option>
+                        <option value="bw">Black & White</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Watermark Tag</label>
+                    <input type="text" id="watermarkText" value="@JD_STUDIO" placeholder="e.g. @JD_STUDIO (leave blank to hide)">
+                </div>
             </div>
 
             <!-- Action Buttons -->
             <div class="btn-group">
-                <button class="btn-generate" id="generateBtn">
+                <button class="action-btn btn-generate" id="generateBtn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     Generate 1080p Video
                 </button>
-                <button class="btn-download" id="downloadBtn" disabled title="Generate video first to enable download">
+                <button class="action-btn btn-download" id="downloadBtn" disabled title="Generate video first to enable download">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     Download Video
                 </button>
             </div>
 
+            <div class="progress-wrap" id="progressWrap">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
             <div class="status-bar" id="statusText">
-                Ready! Select images to start creating your 1080x1920 video.
+                Ready! Select images to start creating your 1080p video.
             </div>
         </div>
 
-        <!-- Right Side: 1080p Canvas Preview -->
+        <!-- Right Side: 1080p Canvas Preview & Output Player -->
         <div class="preview-panel">
-            <div class="phone-frame">
-                <!-- True 1080p Vertical Resolution (1080 x 1920) -->
+            <div class="phone-frame" id="phoneFrame">
                 <canvas id="videoCanvas" width="1080" height="1920"></canvas>
             </div>
-            <div class="res-badge">Output Resolution: 1080 × 1920 px (Full HD 1080p)</div>
+            <div class="res-badge" id="resBadge">Output Resolution: 1080 × 1920 px (Full HD 1080p)</div>
+
+            <div class="video-preview-box" id="videoPreviewBox">
+                <span>✅ Generated Video Preview</span>
+                <video id="outputVideo" controls playsinline></video>
+            </div>
         </div>
     </div>
 
@@ -429,11 +600,13 @@
         const lockScreen = document.getElementById('lockScreen');
         const passInput = document.getElementById('passInput');
         const unlockBtn = document.getElementById('unlockBtn');
+        const lockNowBtn = document.getElementById('lockNowBtn');
         const lockError = document.getElementById('lockError');
 
         function checkPassword() {
             if (passInput.value.trim() === STUDIO_PASS) {
                 lockScreen.style.display = 'none';
+                lockError.textContent = '';
             } else {
                 lockError.textContent = '❌ Incorrect Password! Please try again.';
                 passInput.value = '';
@@ -445,19 +618,38 @@
         passInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') checkPassword();
         });
+        lockNowBtn.addEventListener('click', () => {
+            passInput.value = '';
+            lockScreen.style.display = 'flex';
+            passInput.focus();
+        });
 
         // Studio Elements
         const imageInput = document.getElementById('imageInput');
         const audioInput = document.getElementById('audioInput');
+        const audioStartInput = document.getElementById('audioStart');
+        const audioVolumeInput = document.getElementById('audioVolume');
         const promptText = document.getElementById('promptText');
         const slideDurationInput = document.getElementById('slideDuration');
         const captionPosition = document.getElementById('captionPosition');
+        const aspectRatioSelect = document.getElementById('aspectRatio');
+        const colorFilterSelect = document.getElementById('colorFilter');
+        const watermarkInput = document.getElementById('watermarkText');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const clearImgsBtn = document.getElementById('clearImgsBtn');
+        const savePresetBtn = document.getElementById('savePresetBtn');
         const generateBtn = document.getElementById('generateBtn');
         const downloadBtn = document.getElementById('downloadBtn');
+        const progressWrap = document.getElementById('progressWrap');
+        const progressBar = document.getElementById('progressBar');
         const statusText = document.getElementById('statusText');
         const imageStrip = document.getElementById('imageStrip');
         const imgCount = document.getElementById('imgCount');
         const audioStatus = document.getElementById('audioStatus');
+        const phoneFrame = document.getElementById('phoneFrame');
+        const resBadge = document.getElementById('resBadge');
+        const videoPreviewBox = document.getElementById('videoPreviewBox');
+        const outputVideo = document.getElementById('outputVideo');
         const canvas = document.getElementById('videoCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -465,21 +657,94 @@
         let audioFile = null;
         let recordedBlobUrl = null;
 
-        // Draw Initial Placeholder Screen on 1080x1920 Canvas
+        // Preset Chips for AI Prompt
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                promptText.value = chip.dataset.prompt;
+                refreshPreview();
+            });
+        });
+
+        // Save / Load Saved Settings from LocalStorage
+        function loadSavedSettings() {
+            try {
+                const raw = localStorage.getItem('JD_STUDIO_V3_PRESET');
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.prompt !== undefined) promptText.value = data.prompt;
+                if (data.duration !== undefined) slideDurationInput.value = data.duration;
+                if (data.position !== undefined) captionPosition.value = data.position;
+                if (data.ratio !== undefined) aspectRatioSelect.value = data.ratio;
+                if (data.filter !== undefined) colorFilterSelect.value = data.filter;
+                if (data.watermark !== undefined) watermarkInput.value = data.watermark;
+                if (data.audioStart !== undefined) audioStartInput.value = data.audioStart;
+                if (data.audioVolume !== undefined) audioVolumeInput.value = data.audioVolume;
+                applyAspectRatio();
+            } catch (e) {}
+        }
+
+        savePresetBtn.addEventListener('click', () => {
+            const preset = {
+                prompt: promptText.value,
+                duration: slideDurationInput.value,
+                position: captionPosition.value,
+                ratio: aspectRatioSelect.value,
+                filter: colorFilterSelect.value,
+                watermark: watermarkInput.value,
+                audioStart: audioStartInput.value,
+                audioVolume: audioVolumeInput.value
+            };
+            localStorage.setItem('JD_STUDIO_V3_PRESET', JSON.stringify(preset));
+            statusText.textContent = '💾 Setup saved in browser for next visit!';
+        });
+
+        // Apply Aspect Ratio (1080x1920 or 1080x1080)
+        function applyAspectRatio() {
+            if (aspectRatioSelect.value === '1:1') {
+                canvas.width = 1080;
+                canvas.height = 1080;
+                phoneFrame.classList.add('square-ratio');
+                resBadge.textContent = 'Output Resolution: 1080 × 1080 px (Square 1080p)';
+            } else {
+                canvas.width = 1080;
+                canvas.height = 1920;
+                phoneFrame.classList.remove('square-ratio');
+                resBadge.textContent = 'Output Resolution: 1080 × 1920 px (Full HD 1080p)';
+            }
+            refreshPreview();
+        }
+
         function drawPlaceholder() {
             ctx.fillStyle = '#09090b';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             ctx.fillStyle = '#27272a';
-            ctx.font = 'bold 54px sans-serif';
+            ctx.font = 'bold 52px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('JD STUDIO 1080p', canvas.width / 2, canvas.height / 2 - 30);
+            ctx.fillText('JD STUDIO v3', canvas.width / 2, canvas.height / 2 - 25);
 
             ctx.fillStyle = '#71717a';
-            ctx.font = '36px sans-serif';
+            ctx.font = '34px sans-serif';
             ctx.fillText('Select photos & audio to begin', canvas.width / 2, canvas.height / 2 + 40);
         }
-        drawPlaceholder();
+
+        function refreshPreview() {
+            if (loadedImages.length > 0) {
+                renderFrame(loadedImages[0], 1.0);
+            } else {
+                drawPlaceholder();
+            }
+        }
+
+        function renderThumbnails() {
+            imageStrip.innerHTML = '';
+            loadedImages.forEach(item => {
+                const thumb = document.createElement('img');
+                thumb.src = item.src;
+                imageStrip.appendChild(thumb);
+            });
+            imgCount.textContent = `${loadedImages.length} selected`;
+        }
 
         // Handle Multiple Image Selection
         imageInput.addEventListener('change', async (e) => {
@@ -487,25 +752,36 @@
             if (!files.length) return;
 
             loadedImages = [];
-            imageStrip.innerHTML = '';
-            imgCount.textContent = `${files.length} selected`;
-
             for (const file of files) {
                 const url = URL.createObjectURL(file);
                 const img = new Image();
                 img.src = url;
                 await new Promise(resolve => img.onload = resolve);
-                loadedImages.push(img);
-
-                const thumb = document.createElement('img');
-                thumb.src = url;
-                imageStrip.appendChild(thumb);
+                loadedImages.push({ img, src: url });
             }
 
-            if (loadedImages.length > 0) {
-                renderFrame(loadedImages[0], 1.0);
-                statusText.textContent = `${loadedImages.length} images loaded! Ready to generate.`;
+            renderThumbnails();
+            refreshPreview();
+            statusText.textContent = `${loadedImages.length} images loaded! Ready to generate.`;
+        });
+
+        shuffleBtn.addEventListener('click', () => {
+            if (loadedImages.length < 2) return;
+            for (let i = loadedImages.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [loadedImages[i], loadedImages[j]] = [loadedImages[j], loadedImages[i]];
             }
+            renderThumbnails();
+            refreshPreview();
+            statusText.textContent = '🔀 Photo order shuffled!';
+        });
+
+        clearImgsBtn.addEventListener('click', () => {
+            loadedImages = [];
+            imageInput.value = '';
+            renderThumbnails();
+            drawPlaceholder();
+            statusText.textContent = 'Photos cleared. Select images to begin.';
         });
 
         // Handle Audio Selection
@@ -517,19 +793,25 @@
             }
         });
 
-        // Live update text preview on canvas
-        promptText.addEventListener('input', () => {
-            if (loadedImages.length > 0) {
-                renderFrame(loadedImages[0], 1.0);
-            }
+        // Live preview updates
+        [promptText, captionPosition, colorFilterSelect, watermarkInput].forEach(el => {
+            el.addEventListener('input', refreshPreview);
+            el.addEventListener('change', refreshPreview);
         });
-        captionPosition.addEventListener('change', () => {
-            if (loadedImages.length > 0) {
-                renderFrame(loadedImages[0], 1.0);
-            }
-        });
+        aspectRatioSelect.addEventListener('change', applyAspectRatio);
 
-        // Helper: Wrap Text nicely on 1080px wide canvas
+        // CSS Filter equivalent for Canvas
+        function getCanvasFilterString(filterName) {
+            switch (filterName) {
+                case 'warm': return 'saturate(1.35) contrast(1.08) sepia(0.22)';
+                case 'cinema': return 'contrast(1.22) saturate(1.12) brightness(0.96)';
+                case 'vintage': return 'sepia(0.55) contrast(1.05) brightness(0.95)';
+                case 'bw': return 'grayscale(100%) contrast(1.15)';
+                default: return 'none';
+            }
+        }
+
+        // Helper: Wrap Text nicely on Canvas
         function wrapText(context, text, x, y, maxWidth, lineHeight) {
             const words = text.split(' ');
             let line = '';
@@ -551,7 +833,7 @@
             const boxHeight = (lines.length * lineHeight) + padding;
             const startY = y - (boxHeight / 2);
 
-            context.fillStyle = 'rgba(0, 0, 0, 0.65)';
+            context.fillStyle = 'rgba(0, 0, 0, 0.68)';
             context.beginPath();
             context.roundRect(70, startY, canvas.width - 140, boxHeight, 24);
             context.fill();
@@ -562,10 +844,15 @@
             });
         }
 
-        // Render Single 1080x1920 Frame
-        function renderFrame(img, zoomFactor) {
+        // Render Single Frame
+        function renderFrame(item, zoomFactor) {
+            const img = item.img;
+            ctx.save();
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Apply selected color filter to image
+            ctx.filter = getCanvasFilterString(colorFilterSelect.value);
 
             const canvasRatio = canvas.width / canvas.height;
             const imgRatio = img.width / img.height;
@@ -583,24 +870,37 @@
             const offsetY = (canvas.height - drawHeight) / 2;
 
             ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+            ctx.filter = 'none';
 
+            // Bottom gradient for caption legibility
             const grad = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
             grad.addColorStop(0, 'rgba(0,0,0,0)');
             grad.addColorStop(1, 'rgba(0,0,0,0.75)');
             ctx.fillStyle = grad;
             ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
 
+            // Watermark badge at top-right
+            const wm = watermarkInput.value.trim();
+            if (wm) {
+                ctx.font = 'bold 28px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.fillText(wm, canvas.width - 48, 72);
+            }
+
+            // AI Prompt / Caption Message
             const msg = promptText.value.trim();
             const pos = captionPosition.value;
             if (msg && pos !== 'none') {
                 ctx.font = 'bold 46px sans-serif';
                 ctx.textAlign = 'center';
-                let targetY = canvas.height - 260;
+                let targetY = canvas.height - 250;
                 if (pos === 'center') targetY = canvas.height / 2;
-                if (pos === 'top') targetY = 260;
+                if (pos === 'top') targetY = 230;
 
                 wrapText(ctx, msg, canvas.width / 2, targetY, canvas.width - 200, 62);
             }
+            ctx.restore();
         }
 
         // Generate & Record 1080p Video with Audio
@@ -612,6 +912,10 @@
 
             generateBtn.disabled = true;
             downloadBtn.disabled = true;
+            videoPreviewBox.style.display = 'none';
+            progressWrap.style.display = 'block';
+            progressBar.style.width = '0%';
+
             const secPerSlide = parseFloat(slideDurationInput.value) || 3;
             const totalDurationMs = loadedImages.length * secPerSlide * 1000;
 
@@ -627,6 +931,11 @@
                 const dest = audioCtx.createMediaStreamDestination();
                 audioEl = new Audio(URL.createObjectURL(audioFile));
                 audioEl.crossOrigin = 'anonymous';
+                const startSec = Math.max(0, parseFloat(audioStartInput.value) || 0);
+                const vol = Math.min(1, Math.max(0, (parseFloat(audioVolumeInput.value) ?? 100) / 100));
+                audioEl.currentTime = startSec;
+                audioEl.volume = vol;
+
                 const source = audioCtx.createMediaElementSource(audioEl);
                 source.connect(dest);
                 source.connect(audioCtx.destination);
@@ -662,9 +971,13 @@
                 if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
                 recordedBlobUrl = URL.createObjectURL(blob);
 
+                outputVideo.src = recordedBlobUrl;
+                videoPreviewBox.style.display = 'flex';
+                progressBar.style.width = '100%';
+
                 downloadBtn.disabled = false;
                 generateBtn.disabled = false;
-                statusText.textContent = '✅ 1080p Video Ready! Click "Download Video" to save.';
+                statusText.textContent = '✅ 1080p Video Ready! Preview above or click "Download Video".';
             };
 
             mediaRecorder.start();
@@ -678,6 +991,9 @@
                     return;
                 }
 
+                const pct = Math.min(100, (elapsed / totalDurationMs) * 100);
+                progressBar.style.width = `${pct.toFixed(1)}%`;
+
                 const slideMs = secPerSlide * 1000;
                 const currentSlideIndex = Math.min(
                     Math.floor(elapsed / slideMs),
@@ -689,7 +1005,7 @@
                 renderFrame(loadedImages[currentSlideIndex], zoom);
 
                 const remainingSec = Math.ceil((totalDurationMs - elapsed) / 1000);
-                statusText.textContent = `🎬 Recording 1080p Video... (${remainingSec}s remaining)`;
+                statusText.textContent = `🎬 Recording 1080p Video (${pct.toFixed(0)}%)... (${remainingSec}s remaining)`;
 
                 requestAnimationFrame(animate);
             }
@@ -702,11 +1018,15 @@
             if (!recordedBlobUrl) return;
             const a = document.createElement('a');
             a.href = recordedBlobUrl;
-            a.download = `JD_STUDIO_1080p_${Date.now()}.webm`;
+            a.download = `JD_STUDIO_v3_1080p_${Date.now()}.webm`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
         });
+
+        // Init
+        loadSavedSettings();
+        drawPlaceholder();
     </script>
 </body>
 </html>
