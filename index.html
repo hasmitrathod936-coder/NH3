@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Reel & Video Studio (1080p)</title>
+    <title>JD STUDIO | Personal 1080p Video Generator</title>
     <style>
         :root {
             --bg-dark: #09090b;
@@ -33,17 +33,82 @@
             padding: 20px;
         }
 
+        /* Password Lock Screen Overlay */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.98);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lock-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 36px 28px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .lock-box h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--accent-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .lock-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 22px;
+        }
+
+        .lock-box input {
+            background: #09090b;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 3px;
+            width: 100%;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .lock-box input:focus {
+            border-color: var(--btn-primary);
+        }
+
+        .lock-error {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Main Studio Header */
         header {
             text-align: center;
             margin-bottom: 25px;
         }
 
         header h1 {
-            font-size: 1.8rem;
+            font-size: 2rem;
             background: var(--accent-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 800;
+            font-weight: 900;
+            letter-spacing: 1px;
         }
 
         header p {
@@ -167,11 +232,16 @@
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .btn-generate {
             background: var(--accent-grad);
             color: white;
+            width: 100%;
         }
 
         .btn-generate:hover {
@@ -184,15 +254,23 @@
             cursor: not-allowed;
         }
 
+        /* Download Button always visible with clear Download Icon */
         .btn-download {
             background: #10b981;
-            color: #052e16;
-            display: none;
+            color: #ffffff;
+            display: inline-flex;
         }
 
-        .btn-download:hover {
+        .btn-download:hover:not(:disabled) {
             background: #059669;
-            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-download:disabled {
+            background: #27272a;
+            color: #71717a;
+            cursor: not-allowed;
+            border: 1px solid #3f3f46;
         }
 
         .status-bar {
@@ -228,7 +306,6 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.6);
         }
 
-        /* Canvas renders at true 1080x1920 internally, scaled visually via CSS */
         canvas {
             width: 100%;
             height: 100%;
@@ -254,8 +331,19 @@
 </head>
 <body>
 
+    <!-- Password Protection Modal -->
+    <div id="lockScreen">
+        <div class="lock-box">
+            <h2>JD STUDIO</h2>
+            <p>Private Personal Studio — Enter Password to Unlock</p>
+            <input type="password" id="passInput" placeholder="••••••••" autocomplete="off">
+            <button class="btn-generate" id="unlockBtn">🔓 Unlock Studio</button>
+            <div class="lock-error" id="lockError"></div>
+        </div>
+    </div>
+
     <header>
-        <h1>Personal Reel Studio</h1>
+        <h1>JD STUDIO</h1>
         <p>Create 1080p Vertical Videos with Your Photos, Audio & AI Caption Overlay</p>
     </header>
 
@@ -310,8 +398,14 @@
 
             <!-- Action Buttons -->
             <div class="btn-group">
-                <button class="btn-generate" id="generateBtn">🎬 Generate 1080p Video</button>
-                <button class="btn-download" id="downloadBtn">⬇️ Download Video</button>
+                <button class="btn-generate" id="generateBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Generate 1080p Video
+                </button>
+                <button class="btn-download" id="downloadBtn" disabled title="Generate video first to enable download">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download Video
+                </button>
             </div>
 
             <div class="status-bar" id="statusText">
@@ -330,6 +424,29 @@
     </div>
 
     <script>
+        // Password Lock Logic
+        const STUDIO_PASS = "14051968";
+        const lockScreen = document.getElementById('lockScreen');
+        const passInput = document.getElementById('passInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const lockError = document.getElementById('lockError');
+
+        function checkPassword() {
+            if (passInput.value.trim() === STUDIO_PASS) {
+                lockScreen.style.display = 'none';
+            } else {
+                lockError.textContent = '❌ Incorrect Password! Please try again.';
+                passInput.value = '';
+                passInput.focus();
+            }
+        }
+
+        unlockBtn.addEventListener('click', checkPassword);
+        passInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        // Studio Elements
         const imageInput = document.getElementById('imageInput');
         const audioInput = document.getElementById('audioInput');
         const promptText = document.getElementById('promptText');
@@ -356,7 +473,7 @@
             ctx.fillStyle = '#27272a';
             ctx.font = 'bold 54px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('1080p REEL PREVIEW', canvas.width / 2, canvas.height / 2 - 30);
+            ctx.fillText('JD STUDIO 1080p', canvas.width / 2, canvas.height / 2 - 30);
 
             ctx.fillStyle = '#71717a';
             ctx.font = '36px sans-serif';
@@ -385,7 +502,6 @@
                 imageStrip.appendChild(thumb);
             }
 
-            // Preview first image immediately
             if (loadedImages.length > 0) {
                 renderFrame(loadedImages[0], 1.0);
                 statusText.textContent = `${loadedImages.length} images loaded! Ready to generate.`;
@@ -431,7 +547,6 @@
             }
             lines.push(line.trim());
 
-            // Draw semi-transparent pill background behind text
             const padding = 32;
             const boxHeight = (lines.length * lineHeight) + padding;
             const startY = y - (boxHeight / 2);
@@ -441,19 +556,17 @@
             context.roundRect(70, startY, canvas.width - 140, boxHeight, 24);
             context.fill();
 
-            // Draw text lines
             context.fillStyle = '#ffffff';
             lines.forEach((l, index) => {
                 context.fillText(l, x, startY + padding + (index * lineHeight) + 12);
             });
         }
 
-        // Render Single 1080x1920 Frame with smooth zoom & caption
+        // Render Single 1080x1920 Frame
         function renderFrame(img, zoomFactor) {
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Cover Fit Calculation (like Instagram Reels)
             const canvasRatio = canvas.width / canvas.height;
             const imgRatio = img.width / img.height;
             let drawWidth, drawHeight;
@@ -471,20 +584,18 @@
 
             ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
 
-            // Subtle dark gradient at bottom for readability
             const grad = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
             grad.addColorStop(0, 'rgba(0,0,0,0)');
             grad.addColorStop(1, 'rgba(0,0,0,0.75)');
             ctx.fillStyle = grad;
             ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
 
-            // Draw AI Prompt / Caption Message
             const msg = promptText.value.trim();
             const pos = captionPosition.value;
             if (msg && pos !== 'none') {
                 ctx.font = 'bold 46px sans-serif';
                 ctx.textAlign = 'center';
-                let targetY = canvas.height - 260; // Bottom default
+                let targetY = canvas.height - 260;
                 if (pos === 'center') targetY = canvas.height / 2;
                 if (pos === 'top') targetY = 260;
 
@@ -500,19 +611,17 @@
             }
 
             generateBtn.disabled = true;
-            downloadBtn.style.display = 'none';
+            downloadBtn.disabled = true;
             const secPerSlide = parseFloat(slideDurationInput.value) || 3;
             const totalDurationMs = loadedImages.length * secPerSlide * 1000;
 
             statusText.textContent = '⏳ Rendering 1080p video... Please wait until playback completes.';
 
-            // Capture 30 FPS Video Stream from 1080x1920 Canvas
             const canvasStream = canvas.captureStream(30);
             let combinedStream = canvasStream;
             let audioEl = null;
             let audioCtx = null;
 
-            // Attach Audio Track if user selected an audio file
             if (audioFile) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const dest = audioCtx.createMediaStreamDestination();
@@ -520,7 +629,7 @@
                 audioEl.crossOrigin = 'anonymous';
                 const source = audioCtx.createMediaElementSource(audioEl);
                 source.connect(dest);
-                source.connect(audioCtx.destination); // Also play so user hears preview
+                source.connect(audioCtx.destination);
 
                 combinedStream = new MediaStream([
                     ...canvasStream.getVideoTracks(),
@@ -529,7 +638,6 @@
                 await audioEl.play();
             }
 
-            // High Bitrate (8 Mbps) for sharp 1080p quality
             const options = { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 8000000 };
             let mediaRecorder;
             try {
@@ -554,14 +662,13 @@
                 if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
                 recordedBlobUrl = URL.createObjectURL(blob);
 
-                downloadBtn.style.display = 'block';
+                downloadBtn.disabled = false;
                 generateBtn.disabled = false;
                 statusText.textContent = '✅ 1080p Video Ready! Click "Download Video" to save.';
             };
 
             mediaRecorder.start();
 
-            // Animation Loop for Smooth Slideshow & Ken Burns Zoom
             const startTime = performance.now();
 
             function animate(now) {
@@ -578,7 +685,6 @@
                 );
                 const slideProgress = (elapsed % slideMs) / slideMs;
 
-                // Subtle zoom from 1.00 to 1.08
                 const zoom = 1.0 + (slideProgress * 0.08);
                 renderFrame(loadedImages[currentSlideIndex], zoom);
 
@@ -596,7 +702,7 @@
             if (!recordedBlobUrl) return;
             const a = document.createElement('a');
             a.href = recordedBlobUrl;
-            a.download = `Personal_Reel_1080p_${Date.now()}.webm`;
+            a.download = `JD_STUDIO_1080p_${Date.now()}.webm`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
