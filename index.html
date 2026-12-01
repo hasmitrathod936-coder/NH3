@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Reel & Video Studio (1080p)</title>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #18181b;
+            --border-color: #27272a;
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            --btn-primary: #e1306c;
+            --btn-hover: #c1255a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            background: var(--accent-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .studio-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* Left Controls Panel */
+        .controls-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        label span.badge {
+            font-size: 0.75rem;
+            background: #27272a;
+            padding: 2px 8px;
+            border-radius: 12px;
+            color: var(--text-muted);
+        }
+
+        input[type="file"] {
+            background: #09090b;
+            border: 1px dashed #3f3f46;
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #27272a;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-right: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        textarea, select, input[type="number"] {
+            background: #09090b;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            width: 100%;
+        }
+
+        textarea:focus, select:focus, input[type="number"]:focus {
+            border-color: var(--btn-primary);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .image-preview-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 6px 0;
+            min-height: 60px;
+        }
+
+        .image-preview-strip img {
+            width: 48px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #3f3f46;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-generate {
+            background: var(--accent-grad);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-download {
+            background: #10b981;
+            color: #052e16;
+            display: none;
+        }
+
+        .btn-download:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .status-bar {
+            background: #09090b;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Right Preview Panel (Instagram Reel 9:16 Aspect Ratio) */
+        .preview-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .phone-frame {
+            width: 315px;
+            height: 560px;
+            background: #000;
+            border-radius: 24px;
+            border: 4px solid #27272a;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        /* Canvas renders at true 1080x1920 internally, scaled visually via CSS */
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .res-badge {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: #09090b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 850px) {
+            .studio-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Personal Reel Studio</h1>
+        <p>Create 1080p Vertical Videos with Your Photos, Audio & AI Caption Overlay</p>
+    </header>
+
+    <div class="studio-container">
+        <!-- Left Side: Controls -->
+        <div class="controls-panel">
+            
+            <!-- 1. Select Images -->
+            <div class="control-group">
+                <label>
+                    1. Select Personal Images
+                    <span class="badge" id="imgCount">0 selected</span>
+                </label>
+                <input type="file" id="imageInput" accept="image/*" multiple>
+                <div class="image-preview-strip" id="imageStrip"></div>
+            </div>
+
+            <!-- 2. Select Audio -->
+            <div class="control-group">
+                <label>
+                    2. Add Audio / Music (MP3, WAV, M4A)
+                    <span class="badge" id="audioStatus">Optional</span>
+                </label>
+                <input type="file" id="audioInput" accept="audio/*">
+            </div>
+
+            <!-- 3. AI Prompt / Caption Message -->
+            <div class="control-group">
+                <label>
+                    3. AI Prompt / Video Caption Message
+                    <span class="badge">Overlay on Video</span>
+                </label>
+                <textarea id="promptText" rows="3" placeholder="Write your AI prompt, quote, or reel message here... (e.g., 'Chasing dreams, one frame at a time ✨')"></textarea>
+            </div>
+
+            <!-- 4. Settings -->
+            <div class="row-2">
+                <div class="control-group">
+                    <label>Seconds per Image</label>
+                    <input type="number" id="slideDuration" value="3" min="1" max="15">
+                </div>
+                <div class="control-group">
+                    <label>Caption Position</label>
+                    <select id="captionPosition">
+                        <option value="bottom">Bottom (Instagram Style)</option>
+                        <option value="center">Center Highlight</option>
+                        <option value="top">Top Banner</option>
+                        <option value="none">Hide Text</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <button class="btn-generate" id="generateBtn">🎬 Generate 1080p Video</button>
+                <button class="btn-download" id="downloadBtn">⬇️ Download Video</button>
+            </div>
+
+            <div class="status-bar" id="statusText">
+                Ready! Select images to start creating your 1080x1920 video.
+            </div>
+        </div>
+
+        <!-- Right Side: 1080p Canvas Preview -->
+        <div class="preview-panel">
+            <div class="phone-frame">
+                <!-- True 1080p Vertical Resolution (1080 x 1920) -->
+                <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+            </div>
+            <div class="res-badge">Output Resolution: 1080 × 1920 px (Full HD 1080p)</div>
+        </div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const audioInput = document.getElementById('audioInput');
+        const promptText = document.getElementById('promptText');
+        const slideDurationInput = document.getElementById('slideDuration');
+        const captionPosition = document.getElementById('captionPosition');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const statusText = document.getElementById('statusText');
+        const imageStrip = document.getElementById('imageStrip');
+        const imgCount = document.getElementById('imgCount');
+        const audioStatus = document.getElementById('audioStatus');
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let loadedImages = [];
+        let audioFile = null;
+        let recordedBlobUrl = null;
+
+        // Draw Initial Placeholder Screen on 1080x1920 Canvas
+        function drawPlaceholder() {
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#27272a';
+            ctx.font = 'bold 54px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('1080p REEL PREVIEW', canvas.width / 2, canvas.height / 2 - 30);
+
+            ctx.fillStyle = '#71717a';
+            ctx.font = '36px sans-serif';
+            ctx.fillText('Select photos & audio to begin', canvas.width / 2, canvas.height / 2 + 40);
+        }
+        drawPlaceholder();
+
+        // Handle Multiple Image Selection
+        imageInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            loadedImages = [];
+            imageStrip.innerHTML = '';
+            imgCount.textContent = `${files.length} selected`;
+
+            for (const file of files) {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.src = url;
+                await new Promise(resolve => img.onload = resolve);
+                loadedImages.push(img);
+
+                const thumb = document.createElement('img');
+                thumb.src = url;
+                imageStrip.appendChild(thumb);
+            }
+
+            // Preview first image immediately
+            if (loadedImages.length > 0) {
+                renderFrame(loadedImages[0], 1.0);
+                statusText.textContent = `${loadedImages.length} images loaded! Ready to generate.`;
+            }
+        });
+
+        // Handle Audio Selection
+        audioInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                audioFile = e.target.files[0];
+                audioStatus.textContent = audioFile.name.slice(0, 18) + '...';
+                audioStatus.style.color = '#10b981';
+            }
+        });
+
+        // Live update text preview on canvas
+        promptText.addEventListener('input', () => {
+            if (loadedImages.length > 0) {
+                renderFrame(loadedImages[0], 1.0);
+            }
+        });
+        captionPosition.addEventListener('change', () => {
+            if (loadedImages.length > 0) {
+                renderFrame(loadedImages[0], 1.0);
+            }
+        });
+
+        // Helper: Wrap Text nicely on 1080px wide canvas
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            const lines = [];
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    lines.push(line.trim());
+                    line = words[n] + ' ';
+                } else {
+                    line = testLine;
+                }
+            }
+            lines.push(line.trim());
+
+            // Draw semi-transparent pill background behind text
+            const padding = 32;
+            const boxHeight = (lines.length * lineHeight) + padding;
+            const startY = y - (boxHeight / 2);
+
+            context.fillStyle = 'rgba(0, 0, 0, 0.65)';
+            context.beginPath();
+            context.roundRect(70, startY, canvas.width - 140, boxHeight, 24);
+            context.fill();
+
+            // Draw text lines
+            context.fillStyle = '#ffffff';
+            lines.forEach((l, index) => {
+                context.fillText(l, x, startY + padding + (index * lineHeight) + 12);
+            });
+        }
+
+        // Render Single 1080x1920 Frame with smooth zoom & caption
+        function renderFrame(img, zoomFactor) {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Cover Fit Calculation (like Instagram Reels)
+            const canvasRatio = canvas.width / canvas.height;
+            const imgRatio = img.width / img.height;
+            let drawWidth, drawHeight;
+
+            if (imgRatio > canvasRatio) {
+                drawHeight = canvas.height * zoomFactor;
+                drawWidth = drawHeight * imgRatio;
+            } else {
+                drawWidth = canvas.width * zoomFactor;
+                drawHeight = drawWidth / imgRatio;
+            }
+
+            const offsetX = (canvas.width - drawWidth) / 2;
+            const offsetY = (canvas.height - drawHeight) / 2;
+
+            ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+
+            // Subtle dark gradient at bottom for readability
+            const grad = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+
+            // Draw AI Prompt / Caption Message
+            const msg = promptText.value.trim();
+            const pos = captionPosition.value;
+            if (msg && pos !== 'none') {
+                ctx.font = 'bold 46px sans-serif';
+                ctx.textAlign = 'center';
+                let targetY = canvas.height - 260; // Bottom default
+                if (pos === 'center') targetY = canvas.height / 2;
+                if (pos === 'top') targetY = 260;
+
+                wrapText(ctx, msg, canvas.width / 2, targetY, canvas.width - 200, 62);
+            }
+        }
+
+        // Generate & Record 1080p Video with Audio
+        generateBtn.addEventListener('click', async () => {
+            if (loadedImages.length === 0) {
+                alert('Please select at least 1 image first!');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            downloadBtn.style.display = 'none';
+            const secPerSlide = parseFloat(slideDurationInput.value) || 3;
+            const totalDurationMs = loadedImages.length * secPerSlide * 1000;
+
+            statusText.textContent = '⏳ Rendering 1080p video... Please wait until playback completes.';
+
+            // Capture 30 FPS Video Stream from 1080x1920 Canvas
+            const canvasStream = canvas.captureStream(30);
+            let combinedStream = canvasStream;
+            let audioEl = null;
+            let audioCtx = null;
+
+            // Attach Audio Track if user selected an audio file
+            if (audioFile) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const dest = audioCtx.createMediaStreamDestination();
+                audioEl = new Audio(URL.createObjectURL(audioFile));
+                audioEl.crossOrigin = 'anonymous';
+                const source = audioCtx.createMediaElementSource(audioEl);
+                source.connect(dest);
+                source.connect(audioCtx.destination); // Also play so user hears preview
+
+                combinedStream = new MediaStream([
+                    ...canvasStream.getVideoTracks(),
+                    ...dest.stream.getAudioTracks()
+                ]);
+                await audioEl.play();
+            }
+
+            // High Bitrate (8 Mbps) for sharp 1080p quality
+            const options = { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 8000000 };
+            let mediaRecorder;
+            try {
+                mediaRecorder = new MediaRecorder(combinedStream, options);
+            } catch (e) {
+                mediaRecorder = new MediaRecorder(combinedStream, { videoBitsPerSecond: 8000000 });
+            }
+
+            const chunks = [];
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) chunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                if (audioEl) {
+                    audioEl.pause();
+                    audioEl.currentTime = 0;
+                }
+                if (audioCtx) audioCtx.close();
+
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+                recordedBlobUrl = URL.createObjectURL(blob);
+
+                downloadBtn.style.display = 'block';
+                generateBtn.disabled = false;
+                statusText.textContent = '✅ 1080p Video Ready! Click "Download Video" to save.';
+            };
+
+            mediaRecorder.start();
+
+            // Animation Loop for Smooth Slideshow & Ken Burns Zoom
+            const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                if (elapsed >= totalDurationMs) {
+                    mediaRecorder.stop();
+                    return;
+                }
+
+                const slideMs = secPerSlide * 1000;
+                const currentSlideIndex = Math.min(
+                    Math.floor(elapsed / slideMs),
+                    loadedImages.length - 1
+                );
+                const slideProgress = (elapsed % slideMs) / slideMs;
+
+                // Subtle zoom from 1.00 to 1.08
+                const zoom = 1.0 + (slideProgress * 0.08);
+                renderFrame(loadedImages[currentSlideIndex], zoom);
+
+                const remainingSec = Math.ceil((totalDurationMs - elapsed) / 1000);
+                statusText.textContent = `🎬 Recording 1080p Video... (${remainingSec}s remaining)`;
+
+                requestAnimationFrame(animate);
+            }
+
+            requestAnimationFrame(animate);
+        });
+
+        // Download Generated Video
+        downloadBtn.addEventListener('click', () => {
+            if (!recordedBlobUrl) return;
+            const a = document.createElement('a');
+            a.href = recordedBlobUrl;
+            a.download = `Personal_Reel_1080p_${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
+    </script>
+</body>
+</html>
